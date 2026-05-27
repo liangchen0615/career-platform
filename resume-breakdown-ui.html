@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简历拆解页面 UI设计</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .breadcrumb {
+      margin-bottom: 20px;
+      color: #666;
+      font-size: 14px;
+    }
+    .breadcrumb span {
+      margin: 0 8px;
+      color: #999;
+    }
+    .breadcrumb a {
+      color: #666;
+      text-decoration: none;
+    }
+    .breadcrumb a:hover {
+      color: #2563eb;
+    }
+    .breadcrumb .current {
+      color: #2563eb;
+      font-weight: 500;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .card-full {
+      grid-column: 1 / -1;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title::before {
+      content: '';
+      width: 4px;
+      height: 18px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 2px;
+    }
+    .skill-section {
+      margin-bottom: 24px;
+    }
+    .section-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skill-tag {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .skill-tag.technical {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .skill-tag.soft {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+    .skill-tag.tool {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .skill-level {
+      margin-top: 12px;
+    }
+    .skill-item {
+      margin-bottom: 12px;
+    }
+    .skill-name {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .skill-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .skill-progress {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      border-radius: 4px;
+      transition: width 0.3s;
+    }
+    .match-score {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: linear-gradient(135deg, #f0f9ff, #e0e7ff);
+      border-radius: 8px;
+      margin-top: 16px;
+    }
+    .score-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .score-info h4 {
+      font-size: 14px;
+      color: #1e40af;
+      margin-bottom: 4px;
+    }
+    .score-info p {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #e5e7eb;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: 2px solid white;
+      box-shadow: 0 0 0 2px #3b82f6;
+    }
+    .timeline-date {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+    .timeline-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .timeline-company {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .timeline-highlights {
+      background: #f9fafb;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
+    .highlight-item {
+      font-size: 13px;
+      color: #4b5563;
+      padding: 4px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .highlight-item::before {
+      content: '•';
+      color: #3b82f6;
+      font-weight: bold;
+    }
+    .growth-chart {
+      margin-top: 16px;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+    .growth-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+    .growth-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .growth-label {
+      width: 80px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .growth-track {
+      flex: 1;
+      height: 24px;
+      background: #e5e7eb;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .growth-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      border-radius: 4px;
+    }
+    .quality-score {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .score-display {
+      text-align: center;
+    }
+    .score-number {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .score-label {
+      font-size: 14px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+    .quality-metrics {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .metric-item {
+      text-align: center;
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+    .metric-score {
+      font-size: 24px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    .metric-label {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .suggestions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .suggestion-box {
+      padding: 16px;
+      background: #f9fafb;
+      border-radius: 8px;
+    }
+    .suggestion-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .suggestion-list {
+      list-style: none;
+    }
+    .suggestion-list li {
+      font-size: 13px;
+      color: #4b5563;
+      padding: 6px 0;
+      padding-left: 20px;
+      position: relative;
+    }
+    .suggestion-list li::before {
+      content: '💡';
+      position: absolute;
+      left: 0;
+      top: 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 面包屑导航 -->
+    <div class="breadcrumb">
+      <a href="#">首页</a>
+      <span>›</span>
+      <a href="#">简历拆解</a>
+      <span>›</span>
+      <span class="current">张三_前端工程师_简历.pdf</span>
+    </div>
+
+    <!-- 主要内容区 -->
+    <div class="grid">
+      <!-- 技能分析卡片 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">技能分析</h2>
+        </div>
+
+        <!-- 技能分类 -->
+        <div class="skill-section">
+          <div class="section-label">技能分类</div>
+          <div class="skill-tags">
+            <span class="skill-tag technical">JavaScript</span>
+            <span class="skill-tag technical">React</span>
+            <span class="skill-tag technical">Vue.js</span>
+            <span class="skill-tag technical">Node.js</span>
+            <span class="skill-tag technical">TypeScript</span>
+            <span class="skill-tag soft">团队协作</span>
+            <span class="skill-tag soft">沟通能力</span>
+            <span class="skill-tag soft">项目管理</span>
+            <span class="skill-tag tool">Git</span>
+            <span class="skill-tag tool">Docker</span>
+            <span class="skill-tag tool">Webpack</span>
+          </div>
+        </div>
+
+        <!-- 技能熟练度 -->
+        <div class="skill-section">
+          <div class="section-label">技能熟练度</div>
+          <div class="skill-level">
+            <div class="skill-item">
+              <div class="skill-name">
+                <span>JavaScript</span>
+                <span>90%</span>
+              </div>
+              <div class="skill-bar">
+                <div class="skill-progress" style="width: 90%"></div>
+              </div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">
+                <span>React</span>
+                <span>85%</span>
+              </div>
+              <div class="skill-bar">
+                <div class="skill-progress" style="width: 85%"></div>
+              </div>
+            </div>
+            <div class="skill-item">
+              <div class="skill-name">
+                <span>Node.js</span>
+                <span>70%</span>
+              </div>
+              <div class="skill-bar">
+                <div class="skill-progress" style="width: 70%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 技能匹配度 -->
+        <div class="match-score">
+          <div class="score-circle">85</div>
+          <div class="score-info">
+            <h4>技能匹配度</h4>
+            <p>与前端开发职位高度匹配</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作经历分析卡片 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">工作经历分析</h2>
+        </div>
+
+        <!-- 时间轴 -->
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-date">2021.06 - 至今</div>
+            <div class="timeline-title">高级前端工程师</div>
+            <div class="timeline-company">字节跳动</div>
+            <div class="timeline-highlights">
+              <div class="highlight-item">负责抖音核心业务模块开发，性能优化提升30%</div>
+              <div class="highlight-item">主导团队技术栈升级，引入TypeScript和微前端架构</div>
+              <div class="highlight-item">带领5人团队，完成多个重要项目交付</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">2019.07 - 2021.05</div>
+            <div class="timeline-title">前端开发工程师</div>
+            <div class="timeline-company">阿里巴巴</div>
+            <div class="timeline-highlights">
+              <div class="highlight-item">参与淘宝商家后台开发，支持日均千万级访问</div>
+              <div class="highlight-item">开发通用组件库，提升团队开发效率40%</div>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-date">2018.07 - 2019.06</div>
+            <div class="timeline-title">初级前端工程师</div>
+            <div class="timeline-company">腾讯</div>
+            <div class="timeline-highlights">
+              <div class="highlight-item">负责微信小程序开发，用户量突破100万</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 成长轨迹 -->
+        <div class="growth-chart">
+          <div class="growth-title">职业成长轨迹</div>
+          <div class="growth-bar">
+            <div class="growth-label">技术深度</div>
+            <div class="growth-track">
+              <div class="growth-fill" style="width: 85%"></div>
+            </div>
+          </div>
+          <div class="growth-bar">
+            <div class="growth-label">管理能力</div>
+            <div class="growth-track">
+              <div class="growth-fill" style="width: 65%"></div>
+            </div>
+          </div>
+          <div class="growth-bar">
+            <div class="growth-label">项目经验</div>
+            <div class="growth-track">
+              <div class="growth-fill" style="width: 90%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 简历质量评估卡片 -->
+      <div class="card card-full">
+        <div class="card-header">
+          <h2 class="card-title">简历质量评估</h2>
+        </div>
+
+        <!-- 综合评分 -->
+        <div class="quality-score">
+          <div class="score-display">
+            <div class="score-number">82</div>
+            <div class="score-label">综合评分</div>
+          </div>
+          <div class="quality-metrics">
+            <div class="metric-item">
+              <div class="metric-score">90</div>
+              <div class="metric-label">基本信息</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-score">85</div>
+              <div class="metric-label">工作经历</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-score">80</div>
+              <div class="metric-label">教育背景</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-score">75</div>
+              <div class="metric-label">技能展示</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 建议列表 -->
+        <div class="suggestions-grid">
+          <div class="suggestion-box">
+            <div class="suggestion-title">📋 格式建议</div>
+            <ul class="suggestion-list">
+              <li>建议添加项目经历的具体数据支撑</li>
+              <li>技能部分可以增加熟练度标注</li>
+              <li>建议增加自我评价或职业目标</li>
+            </ul>
+          </div>
+          <div class="suggestion-box">
+            <div class="suggestion-title">🚀 改进建议</div>
+            <ul class="suggestion-list">
+              <li>补充更多量化成果，如"提升30%"</li>
+              <li>增加证书、培训等附加信息</li>
+              <li>建议突出与目标职位相关的核心技能</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
